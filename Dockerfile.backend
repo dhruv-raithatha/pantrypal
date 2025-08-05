@@ -1,0 +1,22 @@
+# Backend Dockerfile for PantryPal FastAPI service
+# This layer contains the backend-specific code and configuration
+FROM pantrypal-base:latest as backend
+
+# Set backend-specific environment variables
+ENV APP_MODULE=app.api.main:app \
+    HOST=0.0.0.0 \
+    PORT=8000
+
+# Copy application code (this changes frequently, so it's in a later layer)
+COPY app/ ./app/
+COPY scripts/ ./scripts/
+
+# Create necessary directories with proper permissions
+RUN mkdir -p /app/logs /app/data && \
+    chown -R pantrypal:pantrypal /app
+
+# Expose port
+EXPOSE 8000
+
+# Set the default command
+CMD ["uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"] 
